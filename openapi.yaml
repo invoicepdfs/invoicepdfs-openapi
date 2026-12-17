@@ -5446,7 +5446,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
-      x-visibility: public
+      x-visibility: internal
     post:
       tags:
       - workspaces
@@ -5495,7 +5495,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
-      x-visibility: public
+      x-visibility: internal
   /api/v1/workspaces/{workspace_id}:
     get:
       tags:
@@ -5526,7 +5526,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
-      x-visibility: public
+      x-visibility: internal
     patch:
       tags:
       - workspaces
@@ -5577,7 +5577,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
-      x-visibility: public
+      x-visibility: internal
     delete:
       tags:
       - workspaces
@@ -5612,7 +5612,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
-      x-visibility: public
+      x-visibility: internal
   /api/v1/workspaces/{workspace_id}/members:
     get:
       tags:
@@ -5643,7 +5643,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
-      x-visibility: public
+      x-visibility: internal
     post:
       tags:
       - workspaces
@@ -5696,7 +5696,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
-      x-visibility: public
+      x-visibility: internal
   /api/v1/workspaces/{workspace_id}/members/{member_id}:
     patch:
       tags:
@@ -5740,7 +5740,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
-      x-visibility: public
+      x-visibility: internal
     delete:
       tags:
       - workspaces
@@ -5780,7 +5780,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
-      x-visibility: public
+      x-visibility: internal
   /api/v1/webhook-endpoints:
     get:
       tags:
@@ -6212,7 +6212,7 @@ paths:
                 $ref: '#/components/schemas/BillingSubscriptionResponse'
       security:
       - HTTPBearer: []
-      x-visibility: public
+      x-visibility: internal
   /api/v1/billing/plans:
     get:
       tags:
@@ -6229,7 +6229,7 @@ paths:
                 $ref: '#/components/schemas/BillingPlansListResponse'
       security:
       - HTTPBearer: []
-      x-visibility: public
+      x-visibility: internal
   /api/v1/billing/overage:
     patch:
       tags:
@@ -6265,7 +6265,7 @@ paths:
                 $ref: '#/components/schemas/ApiErrorResponse'
       security:
       - HTTPBearer: []
-      x-visibility: public
+      x-visibility: internal
   /api/v1/billing/checkout-session:
     post:
       tags:
@@ -6294,7 +6294,7 @@ paths:
                 $ref: '#/components/schemas/ApiErrorResponse'
       security:
       - HTTPBearer: []
-      x-visibility: public
+      x-visibility: internal
   /api/v1/billing/portal-session:
     post:
       tags:
@@ -6311,7 +6311,7 @@ paths:
                 $ref: '#/components/schemas/BillingPortalResponse'
       security:
       - HTTPBearer: []
-      x-visibility: public
+      x-visibility: internal
   /api/v1/audit-events:
     get:
       tags:
@@ -12783,5 +12783,7 @@ components:
       scheme: bearer
 x-internal-tags:
 - auth
+- billing
 - jobs
 - logs
+- workspaces
