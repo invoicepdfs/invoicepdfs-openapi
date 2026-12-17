@@ -1934,7 +1934,8 @@ paths:
 
         Use it for a document that lives here (created with `create_document`); to
 
-        render one you hold yourself, without storing it, use `render_document`. A
+        render one you hold yourself, without saving it here, use `render_document`.
+        A
 
         render is also what `send_document` attaches. Each call produces a new PDF
 
@@ -2116,7 +2117,7 @@ paths:
       tags:
       - documents
       summary: Validate Document
-      description: 'Check that a document body is well-formed, without pricing, storing
+      description: 'Check that a document body is well-formed, without pricing, saving
         or rendering it.
 
 
@@ -2162,14 +2163,17 @@ paths:
       tags:
       - documents
       summary: Calculate Document
-      description: 'Compute a document''s totals without storing or rendering it.
+      description: 'Compute a document''s totals without saving or rendering it.
 
 
         Use it to show or check a figure before committing to a document — a
 
         checkout total, or a sanity check of tax and discounts. It costs no render
 
-        and stores nothing. Takes the same body as `render_document`, minus the
+        and creates no document. Like every API call, the request and response are
+        kept in
+
+        your account''s API log. Takes the same body as `render_document`, minus the
 
         template and output options.
 
@@ -2209,8 +2213,8 @@ paths:
       tags:
       - documents
       summary: Render Document
-      description: 'Render a document supplied inline to a PDF, storing nothing but
-        the PDF.
+      description: 'Render a document supplied inline to a PDF, without saving the
+        document.
 
 
         Use it when you hold the document yourself: pass the whole document — seller,
@@ -2290,16 +2294,19 @@ paths:
       - compliance
       summary: Validate Compliance
       description: 'Check a document against an e-invoicing ruleset, without rendering
-        or storing it.
+        it or saving a document.
 
 
         Use it before sending an e-invoice — Peppol, XRechnung, Factur-X — and
 
         before `render_document` with `format: facturx_pdf`, which refuses a
 
-        document that fails. It costs no render and stores nothing, so check every
+        document that fails. It costs no render and creates no document, so check
 
-        document. Takes the same body as `render_document_xml`, which produces the
+        every document. Like every API call, the request and response are kept in
+
+        your account''s API log. Takes the same body as `render_document_xml`, which
+        produces the
 
         XML once this passes. For structure only, `validate_document` is cheaper.
 
@@ -2352,8 +2359,8 @@ paths:
       tags:
       - compliance
       summary: Render Document Xml
-      description: 'Produce the e-invoicing XML for a document supplied inline, storing
-        nothing.
+      description: 'Produce the e-invoicing XML for a document supplied inline, without
+        saving a document.
 
 
         Use it to get the file to send through a Peppol access point or to a
@@ -9001,7 +9008,7 @@ components:
           - type: 'null'
           title: Preceding Invoice Number
           description: BT-25. The number of the invoice a credit note corrects. Supplied
-            directly here because this path stores nothing to look it up in.
+            directly here because this path has no saved invoice to look it up in.
           examples:
           - INV-2026-001
         line_items:
