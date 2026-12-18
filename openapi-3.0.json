@@ -16838,6 +16838,7 @@
           "url": {
             "type": "string",
             "title": "Url",
+            "description": "A public https:// URL. Private and local addresses are refused.",
             "example": "https://example.com/webhooks"
           },
           "description": {

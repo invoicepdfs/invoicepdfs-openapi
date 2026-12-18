@@ -12369,6 +12369,7 @@ components:
         url:
           type: string
           title: Url
+          description: A public https:// URL. Private and local addresses are refused.
           examples:
           - https://example.com/webhooks
         description:
