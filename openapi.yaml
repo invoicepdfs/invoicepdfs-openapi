@@ -517,12 +517,11 @@ paths:
 
         recurring schedule needs; create one with `create_business_profile` if the
 
-        list is empty. One profile per entity you bill from: two trading names or
-        two
+        list is empty, and `search` by name to find a particular one. One profile
 
-        tax registrations need two. How documents look is a branding profile, not
+        per entity you bill from: two trading names or two tax registrations need
 
-        this.
+        two. How documents look is a branding profile, not this.
 
 
         Returns `data`, a page of full profiles (legal name, tax id, address, bank
@@ -556,6 +555,21 @@ paths:
         description: 'Where the page starts: the `pagination.next_cursor` from the
           previous page''s response. Omit it for the first page; when `pagination.has_more`
           is false there are no more pages.'
+      - name: search
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          description: Only profiles whose name, legal name, email or tax id contains
+            this text, ignoring case. Use it to check whether a profile exists before
+            creating one. Omit it to list every profile.
+          title: Search
+        description: Only profiles whose name, legal name, email or tax id contains
+          this text, ignoring case. Use it to check whether a profile exists before
+          creating one. Omit it to list every profile.
       responses:
         '200':
           description: Successful Response
@@ -1054,9 +1068,11 @@ paths:
 
         Use it to find a customer''s `id` before creating a document or schedule for
 
-        them, or to check whether a customer already exists before creating one. For
+        them, or to check whether a customer already exists before creating one —
 
-        a single customer whose id you know, `get_customer` is cheaper.
+        pass `search` with their name or email rather than paging through them all.
+
+        For a single customer whose id you know, `get_customer` is cheaper.
 
 
         Returns `data`, a page of full customer records — the same shape
@@ -1090,6 +1106,23 @@ paths:
         description: 'Where the page starts: the `pagination.next_cursor` from the
           previous page''s response. Omit it for the first page; when `pagination.has_more`
           is false there are no more pages.'
+      - name: search
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          description: Only customers whose name, contact name, email or tax id contains
+            this text, ignoring case — `acme` finds `Acme Corp` and `billing@acme.com`.
+            Use it to check whether a customer exists before creating one. Omit it
+            to list every customer.
+          title: Search
+        description: Only customers whose name, contact name, email or tax id contains
+          this text, ignoring case — `acme` finds `Acme Corp` and `billing@acme.com`.
+          Use it to check whether a customer exists before creating one. Omit it to
+          list every customer.
       responses:
         '200':
           description: Successful Response
@@ -1432,18 +1465,23 @@ paths:
         existing document, use `duplicate_document`.
 
 
-        Required: `number`, `issue_date`, `currency`, `business_profile_id`,
+        Required: `issue_date`, `currency`, `business_profile_id`, `customer_id`
 
-        `customer_id` and `line_items`. Send prices and quantities only — the totals
+        and `line_items`. Leave `number` out and the next number from your numbering
 
-        are computed here and stored, so the figures read back later are the ones
+        sequence for the type is assigned (`INV-0001`, then `INV-0002`…), and
 
-        issued. A `number` already used is a 409; an unknown profile or customer is
-        a
+        returned on the document; send one only to use your own, and a `number`
 
-        404. Nothing is rendered: once it is final, finalize it with
+        already used is a 409. Send prices and quantities only — the totals are
 
-        `finalize_document` and render with `create_document_render`. Send an
+        computed here and stored, so the figures read back later are the ones
+
+        issued. An unknown profile or customer is a 404. Nothing is rendered: once
+
+        it is final, finalize it with `finalize_document` and render with
+
+        `create_document_render`. Send an
 
         `Idempotency-Key` to make a retry safe.
 
@@ -3678,7 +3716,12 @@ paths:
         The poll surface: `total_items`, `completed_items` and `failed_items` say
         how
 
-        far it has got without listing every item.'
+        far it has got without listing every item. Once `completed`, `download_url`
+
+        is a signed link to the ZIP of its PDFs that needs no API key — something
+        to
+
+        hand to a person — valid until `expires_at`.'
       operationId: get_batch
       security:
       - HTTPBearer: []
@@ -3804,13 +3847,20 @@ paths:
       tags:
       - batches
       summary: Download Batch
-      description: 'Every completed render in the batch, as a ZIP.
+      description: 'Every completed render in the batch, as a ZIP, by signature or
+        by API key.
 
 
         `409` until the batch is `completed`. Items that failed are simply absent,
         so
 
-        check `failed_items` rather than counting files.'
+        check `failed_items` rather than counting files. The signed `download_url`
+
+        on a completed batch reaches this without an API key; as with a render, the
+
+        signature is checked before the batch is looked up, so a forged link cannot
+
+        tell a real batch id from an invented one.'
       operationId: download_batch
       security:
       - HTTPBearer: []
@@ -3822,6 +3872,20 @@ paths:
           type: string
           title: Batch Id
         description: The batch's `id`, as returned when the batch was submitted.
+      - name: token
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: The signature from this batch's `download_url`. Present it
+            and no API key is needed — that is what makes the URL a link. Omit it
+            and the request authenticates normally.
+          title: Token
+        description: The signature from this batch's `download_url`. Present it and
+          no API key is needed — that is what makes the URL a link. Omit it and the
+          request authenticates normally.
       responses:
         '200':
           description: ZIP archive of every completed render in the batch
@@ -4827,7 +4891,12 @@ paths:
       tags:
       - numbering-sequences
       summary: Consume Sequence Number
-      description: Consume and return the next number, incrementing the counter.
+      description: 'Consume and return the next number, incrementing the counter.
+
+
+        The sequence row is locked while the number is taken, so concurrent calls
+
+        each get a different number.'
       operationId: consume_sequence_number
       security:
       - HTTPBearer: []
@@ -4891,6 +4960,19 @@ paths:
         description: 'Where the page starts: the `pagination.next_cursor` from the
           previous page''s response. Omit it for the first page; when `pagination.has_more`
           is false there are no more pages.'
+      - name: search
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          description: Only tax rates whose name or jurisdiction contains this text,
+            ignoring case — `vat` finds `UK VAT 20%`. Omit it to list every rate.
+          title: Search
+        description: Only tax rates whose name or jurisdiction contains this text,
+          ignoring case — `vat` finds `UK VAT 20%`. Omit it to list every rate.
       responses:
         '200':
           description: Successful Response
@@ -5243,7 +5325,7 @@ paths:
                 $ref: '#/components/schemas/ApiErrorResponse'
       security:
       - HTTPBearer: []
-      x-visibility: public
+      x-visibility: internal
   /api/v1/imports/{import_id}:
     get:
       tags:
@@ -5274,7 +5356,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
-      x-visibility: public
+      x-visibility: internal
   /api/v1/imports/{import_id}/confirm:
     post:
       tags:
@@ -5308,7 +5390,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
-      x-visibility: public
+      x-visibility: internal
   /api/v1/imports/{import_id}/cancel:
     post:
       tags:
@@ -5340,7 +5422,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponse'
-      x-visibility: public
+      x-visibility: internal
   /api/v1/reference/currencies:
     get:
       tags:
@@ -5980,7 +6062,9 @@ paths:
 
         the only way to get another is `rotate_webhook_secret`, which stops this
 
-        one working.'
+        one working. Through a connector sign-in the endpoint is created but the
+
+        secret is withheld: `secret` is null and `secret_note` says where to get it.'
       operationId: create_webhook_endpoint
       security:
       - HTTPBearer: []
@@ -6130,7 +6214,12 @@ paths:
 
         obtain the first one after creating an endpoint. The previous secret stops
 
-        being accepted immediately: signatures computed with it will not verify.'
+        being accepted immediately: signatures computed with it will not verify.
+
+
+        Refused with 403 for a connector sign-in: it would never be shown the new
+
+        secret, and the old one stops working at once.'
       operationId: rotate_webhook_secret
       security:
       - HTTPBearer: []
@@ -7151,6 +7240,22 @@ components:
           - type: string
           - type: 'null'
           title: Completed At
+        download_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Download Url
+          description: 'Once the batch is `completed`: a signed link to a ZIP of every
+            rendered PDF in it, which needs no API key — open it in a browser or hand
+            it to someone. Valid until `expires_at`. Null before then, and for a batch
+            with nothing rendered.'
+        expires_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Expires At
+          description: 'When `download_url` stops working: the earliest expiry among
+            the batch''s PDFs, so the link never outlives a file it should contain.'
       type: object
       required:
       - id
@@ -8890,11 +8995,17 @@ components:
             differ in title, numbering and lifecycle, not in the shape of the data.'
           default: invoice
         number:
-          type: string
+          anyOf:
+          - type: string
+          - type: 'null'
           title: Number
-          description: 'The document number as printed, such as `INV-2026-001`. Unique
-            within your account: a number another document already holds is refused
-            with 409.'
+          description: 'Leave it out and the next number is assigned from your numbering
+            sequence for this document type — `INV-0001`, `INV-0002`… for invoices
+            — with no gaps or duplicates, even under concurrent creates. A sequence
+            is set up the first time one is needed, using the type''s prefix; change
+            its format under `/numbering-sequences`. Send a number only to use your
+            own: it is printed as given and must be unique within your account, or
+            the create is refused with 409.'
           examples:
           - INV-2026-001
         issue_date:
@@ -9074,7 +9185,6 @@ components:
           - brnd_01ABC
       type: object
       required:
-      - number
       - issue_date
       - currency
       - business_profile_id
@@ -11116,7 +11226,15 @@ components:
           enum:
           - invoice
           - credit_note
+          - debit_note
+          - quote
+          - receipt
+          - proforma
+          - purchase_order
+          - delivery_note
           title: Document Type
+          description: The document type this sequence numbers. A document created
+            without a `number` takes its number from the oldest sequence of its type.
           default: invoice
         prefix:
           type: string
@@ -12740,8 +12858,33 @@ components:
           type: string
           title: Updated At
         secret:
-          type: string
+          anyOf:
+          - type: string
+          - type: 'null'
           title: Secret
+          description: 'The endpoint''s signing secret (`whsec_...`), used to verify
+            each event''s signature. Returned once, here: store it now. Null when
+            the request came through a connector sign-in (an AI assistant connected
+            to your account), so the secret never lands in a chat transcript — `secret_delivery`
+            and `secret_note` then say where to get it.'
+        secret_delivery:
+          type: string
+          enum:
+          - response
+          - dashboard
+          - api_key
+          title: Secret Delivery
+          description: 'Where the signing secret is: `response` — in `secret`, above;
+            `dashboard` — withheld from a connector sign-in, and shown by rotating
+            the secret on the dashboard''s Webhooks page; `api_key` — withheld, and
+            obtained by rotating it with an API key.'
+          default: response
+        secret_note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Secret Note
+          description: When the secret was withheld, what to do to get it. Null otherwise.
       type: object
       required:
       - id
@@ -12845,12 +12988,45 @@ components:
       required:
       - data
       title: WebhookEndpointsListResponse
+    WebhookSecretOut:
+      properties:
+        secret:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Secret
+          description: 'The endpoint''s signing secret (`whsec_...`), used to verify
+            each event''s signature. Returned once, here: store it now. Null when
+            the request came through a connector sign-in (an AI assistant connected
+            to your account), so the secret never lands in a chat transcript — `secret_delivery`
+            and `secret_note` then say where to get it.'
+        secret_delivery:
+          type: string
+          enum:
+          - response
+          - dashboard
+          - api_key
+          title: Secret Delivery
+          description: 'Where the signing secret is: `response` — in `secret`, above;
+            `dashboard` — withheld from a connector sign-in, and shown by rotating
+            the secret on the dashboard''s Webhooks page; `api_key` — withheld, and
+            obtained by rotating it with an API key.'
+          default: response
+        secret_note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Secret Note
+          description: When the secret was withheld, what to do to get it. Null otherwise.
+      type: object
+      required:
+      - secret
+      title: WebhookSecretOut
+      description: A webhook endpoint's new signing secret, from rotating it.
     WebhookSecretResponse:
       properties:
         data:
-          additionalProperties: true
-          type: object
-          title: Data
+          $ref: '#/components/schemas/WebhookSecretOut'
       type: object
       required:
       - data
@@ -13021,4 +13197,5 @@ components:
 x-internal-tags:
 - auth
 - billing
+- imports
 - workspaces
