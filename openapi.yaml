@@ -2059,12 +2059,15 @@ paths:
 
         which counts one render against the monthly quota. A draft preview is
 
-        never emailed. Send `attach_pdf: false` to email without a PDF. Recipients
-        are
+        never emailed. Send `attach_pdf: false` to email without a PDF. Files
 
-        the `to` addresses you pass, not looked up from the customer. This emails
+        attached to the document (`create_document_attachment`) go with the email
 
-        a real person and cannot be recalled.
+        either way, after the PDF; more than 20 MB of them is refused with 422.
+
+        Recipients are the `to` addresses you pass, not looked up from the
+
+        customer. This emails a real person and cannot be recalled.
 
 
         Returns 202 with `data`, the delivery in `queued`: the mail goes out in the
@@ -2133,7 +2136,10 @@ paths:
 
         is rendered every time and counts one render against the monthly quota, and
 
-        the email attaches exactly that PDF. Document types with no sent state
+        the email attaches exactly that PDF, followed by any files attached to the
+
+        document (more than 20 MB of them is refused with 422). Document types with
+        no sent state
 
         (credit note, quote, receipt, purchase order, delivery note) are emailed
 
@@ -2657,7 +2663,13 @@ paths:
 
         Takes the `file_id` from `upload_file` rather than the bytes, so one upload
 
-        can be attached to several documents.'
+        can be attached to several documents. The file goes out with every email
+
+        the document is sent in (`send_document`, `issue_document`), after its PDF;
+
+        it is not merged into the PDF. Up to 20 MB of attachments per document can
+
+        be emailed.'
       operationId: create_document_attachment
       security:
       - HTTPBearer: []
@@ -3679,6 +3691,17 @@ paths:
         `download_batch` for the results.
 
 
+        Each item''s `data` is the document `render_document` takes as `data`, and
+
+        every item is checked on submit: if any is not a valid document the whole
+
+        batch is refused with 422, `details.items` naming each by position, and
+
+        nothing is queued. `output.combine: true` is refused with 422; a batch is
+
+        always a ZIP of one PDF per item.
+
+
         The whole batch is refused if it would exceed the monthly quota, rather than
 
         rendering part of it.'
@@ -4139,7 +4162,20 @@ paths:
 
         Only the fields you send are changed. Refused with 409 once the schedule is
 
-        cancelled, which is terminal. Invoices already issued are not revisited.'
+        cancelled, which is terminal. Invoices already issued are not revisited.
+
+
+        A new `frequency` or `interval` moves `next_occurrence_date`: it is counted
+
+        from the last invoice issued, on the new rhythm, and never falls before
+
+        today. An `end_date` before the scheduled occurrence, or a
+
+        `max_occurrences` already reached, completes the schedule. A
+
+        `numbering_sequence_id` must name one of your invoice sequences, or it is
+
+        a 404 (unknown) or 422 (another document type).'
       operationId: update_recurring_invoice
       security:
       - HTTPBearer: []
@@ -4260,7 +4296,13 @@ paths:
 
         Only a `paused` schedule can be resumed; anything else is refused with 409.
 
-        A cancelled schedule cannot be brought back — create a new one.'
+        A cancelled schedule cannot be brought back — create a new one. Resuming
+
+        clears `status_reason`; if the schedule was paused because its invoice
+
+        could not be made, fix that first (with `update_recurring_invoice`), or the
+
+        next attempt pauses it again.'
       operationId: resume_recurring_invoice
       security:
       - HTTPBearer: []
@@ -4898,7 +4940,11 @@ paths:
 
         The sequence row is locked while the number is taken, so concurrent calls
 
-        each get a different number.'
+        each get a different number. A number a document already holds is skipped,
+
+        as when a document is numbered automatically, so the number returned is
+
+        free to use.'
       operationId: consume_sequence_number
       security:
       - HTTPBearer: []
@@ -5433,11 +5479,11 @@ paths:
       description: 'The currency codes a document may be issued in.
 
 
-        ISO 4217, with the minor-unit count each one uses — the amounts in this API
+        ISO 4217, with each code''s minor-unit count. Amounts in this API are decimal
 
-        are integers in the currency''s smallest unit, so that figure is what says
+        strings in the major unit (`"150.00"`), and totals are calculated to two
 
-        where the decimal point goes.'
+        decimal places whatever the currency, so the count is reference only.'
       operationId: list_currencies
       responses:
         '200':
@@ -7134,8 +7180,8 @@ components:
           - 2
         output:
           $ref: '#/components/schemas/BatchOutputOptions'
-          description: How the results are packaged. Every batch currently produces
-            a ZIP of one PDF per item; `combine` is stored but not acted on.
+          description: 'How the results are packaged: a ZIP of one PDF per item, the
+            only packaging there is. `combine: true` is refused with 422.'
       type: object
       required:
       - items
@@ -7158,7 +7204,10 @@ components:
           additionalProperties: true
           type: object
           title: Data
-          description: Document data payload
+          description: 'The whole document inline, the same object `data` is when
+            rendering one document: `invoice_number`, `issue_date`, `currency`, the
+            `seller` and `buyer`, and `line_items`. Checked when the batch is submitted;
+            an invalid item refuses the whole batch with 422.'
       type: object
       required:
       - data
@@ -7294,6 +7343,9 @@ components:
         combine:
           type: boolean
           title: Combine
+          description: 'Must be false: combining the PDFs into one file is not supported,
+            and true is refused with 422. Each item is its own PDF in the batch''s
+            ZIP.'
           default: false
         archive_format:
           type: string
@@ -8898,8 +8950,9 @@ components:
         attach_pdf:
           type: boolean
           title: Attach Pdf
-          description: Attach the document's most recent render as a PDF. True needs
-            a render to exist already; false sends the email without one.
+          description: 'Attach the document''s final PDF: the newest render since
+            it was finalized, or one made now. false sends the email without it. Files
+            attached to the document go with the email either way.'
           default: true
       type: object
       required:
@@ -10486,8 +10539,10 @@ components:
           type: string
           title: File Id
           description: The `id` of a file already uploaded to this account (starts
-            `fil_`). The attachment is a record kept with the document; the file is
-            not added to its PDF or to emails.
+            `fil_`). The file is attached to every email the document is sent in,
+            after the PDF, as it is when the email goes out. It is not added to the
+            PDF itself. A document's attachments may total at most 20 MB, or sending
+            it is refused with 422.
           examples:
           - fil_01ABC
         label:
@@ -11512,16 +11567,21 @@ components:
         amount:
           type: string
           title: Amount
-          description: The amount received, as a decimal string in major units such
-            as `53.10`. Its currency is always the invoice's, so none is sent.
+          description: 'The amount received, as a decimal string in major units such
+            as `53.10`: greater than zero, with at most two decimal places, the precision
+            every document amount is calculated in. Anything else is refused with
+            422. Stored with two decimal places (`53.1` reads back as `53.10`). Its
+            currency is always the invoice''s, so none is sent. Recorded for your
+            reference: the invoice''s status and balance are not changed by it.'
           examples:
           - '53.10'
         paid_at:
           type: string
           format: date-time
           title: Paid At
-          description: 'When the payment was received, as an ISO 8601 date-time. Send
-            it in UTC: a UTC offset is dropped rather than converted.'
+          description: 'When the payment was received, as an ISO 8601 date-time. A
+            UTC offset is honoured: `18:30:00+02:00` is stored and returned as `16:30:00Z`.
+            A date-time without an offset is taken as UTC.'
           examples:
           - '2026-07-17T18:30:00Z'
         method:
@@ -11601,14 +11661,19 @@ components:
         amount:
           type: string
           title: Amount
-          description: The amount received, as a decimal string in major units such
-            as `53.10`. Its currency is always the invoice's, so none is sent.
+          description: 'The amount received, as a decimal string in major units such
+            as `53.10`: greater than zero, with at most two decimal places, the precision
+            every document amount is calculated in. Anything else is refused with
+            422. Stored with two decimal places (`53.1` reads back as `53.10`). Its
+            currency is always the invoice''s, so none is sent. Recorded for your
+            reference: the invoice''s status and balance are not changed by it.'
         paid_at:
           type: string
           format: date-time
           title: Paid At
-          description: 'When the payment was received, as an ISO 8601 date-time. Send
-            it in UTC: a UTC offset is dropped rather than converted.'
+          description: 'When the payment was received, as an ISO 8601 date-time. A
+            UTC offset is honoured: `18:30:00+02:00` is stored and returned as `16:30:00Z`.
+            A date-time without an offset is taken as UTC.'
         method:
           anyOf:
           - type: string
@@ -11764,7 +11829,8 @@ components:
             format: date
           - type: 'null'
           title: End Date
-          description: Stop generating after this date
+          description: Stop generating after this date. Before `start_date` is refused
+            with 422, since the schedule could issue nothing.
         max_occurrences:
           anyOf:
           - type: integer
@@ -11777,7 +11843,9 @@ components:
           - type: string
           - type: 'null'
           title: Numbering Sequence Id
-          description: Auto-generate invoice numbers from this sequence
+          description: Number generated invoices from this sequence (starts `seq_`);
+            omitted, the account's invoice sequence is used. It must be one of your
+            sequences (404 otherwise) and number invoices (422 otherwise).
         auto_finalize:
           type: boolean
           title: Auto Finalize
@@ -11785,7 +11853,9 @@ components:
           default: false
         invoice_template:
           $ref: '#/components/schemas/InvoiceDraftRequest'
-          description: Invoice payload used as template for each occurrence
+          description: Invoice payload used as template for each occurrence. Without
+            `branding`, each invoice gets the account's default branding profile,
+            as a document created by hand does.
       type: object
       required:
       - business_profile_id
@@ -11801,6 +11871,15 @@ components:
           title: Id
         status:
           $ref: '#/components/schemas/RecurringInvoiceStatus'
+        status_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status Reason
+          description: 'Why the schedule was paused on its own: its next invoice could
+            not be made from what the schedule holds (a `tax_rate_id` deleted or deactivated,
+            say), and would fail the same way every cycle. Fix the schedule, then
+            resume it. Null otherwise, and cleared on resume or a manual pause.'
         business_profile_id:
           type: string
           title: Business Profile Id
@@ -11870,15 +11949,17 @@ components:
           type: string
           title: Frequency
           description: 'How often an invoice is issued: `daily`, `weekly`, `monthly`,
-            `quarterly` or `yearly`. The occurrence already scheduled is not moved;
-            the new rhythm counts from it.'
+            `quarterly` or `yearly`. Changing it moves `next_occurrence_date` to the
+            next date on the new rhythm, counted from the last invoice issued and
+            never before today. A schedule that has issued nothing keeps its start
+            date.'
         interval:
           type: integer
           minimum: 1.0
           title: Interval
           description: 'Issue every N periods of the frequency: 2 with `monthly` is
-            every other month. Counts from the occurrence already scheduled, which
-            is not moved.'
+            every other month. Changing it moves `next_occurrence_date` as a new `frequency`
+            does.'
         end_date:
           anyOf:
           - type: string
@@ -11886,9 +11967,9 @@ components:
           - type: 'null'
           title: End Date
           description: 'An ISO 8601 date the schedule stops at: it completes after
-            the invoice whose next date would fall after this one. Checked as each
-            invoice is issued, so the occurrence already scheduled still goes out.
-            null removes the end.'
+            the invoice whose next date would fall after this one. A date before the
+            occurrence already scheduled completes the schedule now, and that occurrence
+            is not issued. null removes the end.'
         max_occurrences:
           anyOf:
           - type: integer
@@ -11896,16 +11977,17 @@ components:
           - type: 'null'
           title: Max Occurrences
           description: Complete the schedule once this many invoices have been issued
-            in total, counting those already issued. Checked as each invoice is issued,
-            so the occurrence already scheduled still goes out. null removes the limit.
+            in total, counting those already issued. A number already reached completes
+            the schedule now. null removes the limit; a completed schedule is not
+            restarted by it.
         numbering_sequence_id:
           anyOf:
           - type: string
           - type: 'null'
           title: Numbering Sequence Id
-          description: 'The sequence (starts `seq_`) that numbers generated invoices;
-            null uses the account''s invoice sequence. Not checked here: an id that
-            matches no sequence also falls back to the account''s invoice sequence.'
+          description: The sequence (starts `seq_`) that numbers generated invoices;
+            null uses the account's invoice sequence. It must be one of your sequences
+            (404 otherwise) and number invoices (422 otherwise).
         auto_finalize:
           type: boolean
           title: Auto Finalize
@@ -12331,8 +12413,9 @@ components:
           type: string
           title: Rate
           description: 'The rate as a percent in a decimal string: `20` is 20% and
-            `8.375` is 8.375%, never `0.2`. A line that states its own rate uses that
-            instead.'
+            `8.375` is 8.375%, never `0.2`. Must be a finite number, zero or more,
+            or it is refused with 422 here, by the same rule a document''s calculation
+            applies. A line that states its own rate uses that instead.'
           examples:
           - '8.375'
         inclusive:
@@ -12414,8 +12497,9 @@ components:
           type: string
           title: Rate
           description: 'The rate as a percent in a decimal string: `20` is 20% and
-            `8.375` is 8.375%, never `0.2`. A line that states its own rate uses that
-            instead.'
+            `8.375` is 8.375%, never `0.2`. Must be a finite number, zero or more,
+            or it is refused with 422 here, by the same rule a document''s calculation
+            applies. A line that states its own rate uses that instead.'
         inclusive:
           type: boolean
           title: Inclusive
@@ -13003,15 +13087,18 @@ components:
           items:
             type: string
           type: array
+          minItems: 1
           title: Events
           description: 'Event types this endpoint receives, or `*` for all of them.
             Valid names: `document.created`, `document.finalized`, `document.sent`,
             `document.paid`, `document.unpaid`, `document.voided`, `document.archived`,
             `document.restored`, `render.queued`, `render.completed`, `render.failed`,
             `batch.completed`, `batch.failed`, `delivery.sent`, `delivery.failed`,
-            `recurring_invoice.invoice_generated`. An unknown name is refused with
-            422. Names from before the current list are accepted and stored as their
-            current form (`invoice.paid` becomes `document.paid`, `document.void`
+            `recurring_invoice.invoice_generated`. At least one is required: an empty
+            list, an endpoint that would never receive anything, is refused with 422,
+            as is an unknown name. To stop deliveries for a while, set `is_active`
+            to false. Names from before the current list are accepted and stored as
+            their current form (`invoice.paid` becomes `document.paid`, `document.void`
             becomes `document.voided`).'
           examples:
           - - document.created
@@ -13156,15 +13243,18 @@ components:
           items:
             type: string
           type: array
+          minItems: 1
           title: Events
           description: 'Event types this endpoint receives, or `*` for all of them.
             Valid names: `document.created`, `document.finalized`, `document.sent`,
             `document.paid`, `document.unpaid`, `document.voided`, `document.archived`,
             `document.restored`, `render.queued`, `render.completed`, `render.failed`,
             `batch.completed`, `batch.failed`, `delivery.sent`, `delivery.failed`,
-            `recurring_invoice.invoice_generated`. An unknown name is refused with
-            422. Names from before the current list are accepted and stored as their
-            current form (`invoice.paid` becomes `document.paid`, `document.void`
+            `recurring_invoice.invoice_generated`. At least one is required: an empty
+            list, an endpoint that would never receive anything, is refused with 422,
+            as is an unknown name. To stop deliveries for a while, set `is_active`
+            to false. Names from before the current list are accepted and stored as
+            their current form (`invoice.paid` becomes `document.paid`, `document.void`
             becomes `document.voided`). Replaces the stored list whole.'
         is_active:
           type: boolean
