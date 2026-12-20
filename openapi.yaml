@@ -2112,7 +2112,7 @@ paths:
       - documents
       summary: Issue Document
       description: 'Finalize, render and email a document in one call, and mark it
-        sent.
+        sent once the email goes.
 
 
         The one-step way to issue an invoice; the separate steps are
@@ -2138,12 +2138,21 @@ paths:
 
         the email attaches exactly that PDF, followed by any files attached to the
 
-        document (more than 20 MB of them is refused with 422). Document types with
-        no sent state
+        document (more than 20 MB of them is refused with 422). The email is queued
 
-        (credit note, quote, receipt, purchase order, delivery note) are emailed
+        and sent in the background, and the document is marked `sent` (firing
 
-        but not marked sent; `steps` says what was done and what was skipped.
+        `document.sent`) only once it has gone, so the answer shows it `finalized`
+
+        and its last step `pending`. If the email fails for good, the
+
+        document stays `finalized` and the delivery''s `error_message` says why.
+
+        Document types with no sent state (credit note, quote, receipt, purchase
+
+        order, delivery note) are emailed but never marked sent; `steps` says what
+
+        was done, what is pending and what was skipped.
 
 
         Refused with 409 for a document already sent (use `send_document` to email
@@ -8368,6 +8377,14 @@ components:
           - type: string
           - type: 'null'
           title: Sent At
+        error_message:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Error Message
+          description: 'Why the last attempt failed: on a `queued` delivery that is
+            waiting to retry, or on a `failed` one, the reason it gave up. Null once
+            sent.'
       type: object
       required:
       - id
@@ -9063,6 +9080,7 @@ components:
           type: string
           enum:
           - done
+          - pending
           - skipped
           title: Outcome
         reason:
@@ -9070,7 +9088,8 @@ components:
           - type: string
           - type: 'null'
           title: Reason
-          description: Why a step was skipped.
+          description: 'Why a step was skipped, or what a `pending` one waits on:
+            the document is marked sent when the queued email has gone out.'
       type: object
       required:
       - step
