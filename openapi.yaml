@@ -8845,6 +8845,7 @@ components:
           title: Reason
           examples:
           - Loyalty discount
+      additionalProperties: false
       type: object
       required:
       - value
@@ -9152,6 +9153,7 @@ components:
             $ref: '#/components/schemas/DocumentLineItemTaxInput'
           type: array
           title: Taxes
+      additionalProperties: false
       type: object
       required:
       - name
@@ -9180,6 +9182,7 @@ components:
           - type: 'null'
           description: How this tax is treated — required for e-invoicing formats,
             which keep zero-rated, exempt and reverse-charge in separate VAT groups.
+      additionalProperties: false
       type: object
       required:
       - name
@@ -10138,6 +10141,7 @@ components:
           title: Reason
           examples:
           - Loyalty discount
+      additionalProperties: false
       type: object
       required:
       - value
@@ -10346,6 +10350,7 @@ components:
             $ref: '#/components/schemas/InvoiceLineItemTaxInput'
           type: array
           title: Taxes
+      additionalProperties: false
       type: object
       required:
       - name
@@ -10385,6 +10390,7 @@ components:
           - type: 'null'
           description: How this tax is treated — required for e-invoicing formats,
             which keep zero-rated, exempt and reverse-charge in separate VAT groups.
+      additionalProperties: false
       type: object
       title: InvoiceLineItemTaxInput
     InvoiceNoteInput:
@@ -10620,6 +10626,7 @@ components:
           title: Reason
           examples:
           - Loyalty discount
+      additionalProperties: false
       type: object
       required:
       - value
@@ -10657,6 +10664,7 @@ components:
           - type: 'null'
           description: How this tax is treated — required for e-invoicing formats,
             which keep zero-rated, exempt and reverse-charge in separate VAT groups.
+      additionalProperties: false
       type: object
       title: LineItemTaxInput
     LocaleOut:
@@ -11693,6 +11701,7 @@ components:
             $ref: '#/components/schemas/LineItemTaxInput'
           type: array
           title: Taxes
+      additionalProperties: false
       type: object
       required:
       - name
@@ -11802,6 +11811,7 @@ components:
           title: Exemption Reason Code
           examples:
           - VATEX-EU-AE
+      additionalProperties: false
       type: object
       required:
       - code

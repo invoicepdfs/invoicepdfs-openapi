@@ -11500,6 +11500,7 @@
             "example": "Loyalty discount"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "value"
@@ -11968,6 +11969,7 @@
             "title": "Taxes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -12005,6 +12007,7 @@
             "description": "How this tax is treated — required for e-invoicing formats, which keep zero-rated, exempt and reverse-charge in separate VAT groups."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -13346,6 +13349,7 @@
             "example": "Loyalty discount"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "value"
@@ -13645,6 +13649,7 @@
             "title": "Taxes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -13708,6 +13713,7 @@
             "description": "How this tax is treated — required for e-invoicing formats, which keep zero-rated, exempt and reverse-charge in separate VAT groups."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "InvoiceLineItemTaxInput"
       },
@@ -14058,6 +14064,7 @@
             "example": "Loyalty discount"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "value"
@@ -14119,6 +14126,7 @@
             "description": "How this tax is treated — required for e-invoicing formats, which keep zero-rated, exempt and reverse-charge in separate VAT groups."
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "LineItemTaxInput"
       },
@@ -15452,6 +15460,7 @@
             "title": "Taxes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -15601,6 +15610,7 @@
             "example": "VATEX-EU-AE"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "code"
