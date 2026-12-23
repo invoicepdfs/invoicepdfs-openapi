@@ -6741,7 +6741,7 @@
           "reference"
         ],
         "summary": "List Countries",
-        "description": "The country codes accepted anywhere an address is given.\n\nISO 3166-1 alpha-2.",
+        "description": "The country codes accepted anywhere an address is given.\n\nAll 249 ISO 3166-1 alpha-2 codes, with their ISO short names. Any other\nvalue in an address's `country` is refused with a 422.",
         "operationId": "list_countries",
         "responses": {
           "200": {
@@ -9498,7 +9498,7 @@
                 "type": "null"
               }
             ],
-            "description": "Your address as it prints on documents. `line1` is required once an address is given; `country` is a two-letter ISO code, which e-invoicing requires."
+            "description": "Your address as it prints on documents. `line1` is required once an address is given; `country` is an ISO 3166-1 alpha-2 code (`US`), which e-invoicing requires."
           },
           "bank_account": {
             "anyOf": [
@@ -9670,13 +9670,13 @@
           "address": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/PostalAddress"
+                "$ref": "#/components/schemas/StoredPostalAddress"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Your address as it prints on documents. `line1` is required once an address is given; `country` is a two-letter ISO code, which e-invoicing requires."
+            "description": "Your address as it prints on documents. `line1` is required once an address is given; `country` is an ISO 3166-1 alpha-2 code (`US`), which e-invoicing requires."
           },
           "bank_account": {
             "anyOf": [
@@ -9862,7 +9862,7 @@
                 "type": "null"
               }
             ],
-            "description": "Your address as it prints on documents. `line1` is required once an address is given; `country` is a two-letter ISO code, which e-invoicing requires."
+            "description": "Your address as it prints on documents. `line1` is required once an address is given; `country` is an ISO 3166-1 alpha-2 code (`US`), which e-invoicing requires."
           },
           "bank_account": {
             "anyOf": [
@@ -10509,7 +10509,7 @@
                 "type": "null"
               }
             ],
-            "description": "The address printed as the customer's on documents. `line1` is required once an address is given; `country` is a two-letter ISO code."
+            "description": "The address printed as the customer's on documents. `line1` is required once an address is given; `country` is an ISO 3166-1 alpha-2 code."
           },
           "shipping_address": {
             "anyOf": [
@@ -10616,18 +10616,18 @@
           "billing_address": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/PostalAddress"
+                "$ref": "#/components/schemas/StoredPostalAddress"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The address printed as the customer's on documents. `line1` is required once an address is given; `country` is a two-letter ISO code."
+            "description": "The address printed as the customer's on documents. `line1` is required once an address is given; `country` is an ISO 3166-1 alpha-2 code."
           },
           "shipping_address": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/PostalAddress"
+                "$ref": "#/components/schemas/StoredPostalAddress"
               },
               {
                 "type": "null"
@@ -10745,7 +10745,7 @@
                 "type": "null"
               }
             ],
-            "description": "The address printed as the customer's on documents. `line1` is required once an address is given; `country` is a two-letter ISO code."
+            "description": "The address printed as the customer's on documents. `line1` is required once an address is given; `country` is an ISO 3166-1 alpha-2 code."
           },
           "shipping_address": {
             "anyOf": [
@@ -14859,6 +14859,7 @@
               }
             ],
             "title": "Country",
+            "description": "ISO 3166-1 alpha-2 code: two capital letters, `US`, `GB`, `DE`. A country name is refused. `GET /api/v1/reference/countries` lists all 249.",
             "example": "US"
           }
         },
@@ -15651,6 +15652,82 @@
           "data"
         ],
         "title": "StatsResponse"
+      },
+      "StoredPostalAddress": {
+        "properties": {
+          "line1": {
+            "type": "string",
+            "title": "Line1",
+            "example": "1 Main St"
+          },
+          "line2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line2",
+            "example": "Suite 200"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City",
+            "example": "San Francisco"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State",
+            "example": "CA"
+          },
+          "postal_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Postal Code",
+            "example": "94105"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country",
+            "description": "As saved. An ISO 3166-1 alpha-2 code, except on an address saved before codes were required, which may hold a name; send a code to replace it.",
+            "example": "US"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line1"
+        ],
+        "title": "StoredPostalAddress",
+        "description": "An address as saved. One stored before codes were enforced may carry a name."
       },
       "TaxCategory": {
         "properties": {
