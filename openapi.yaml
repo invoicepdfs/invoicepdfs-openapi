@@ -5930,21 +5930,27 @@ paths:
       tags:
       - webhooks
       summary: Retry Webhook Delivery
-      description: 'Send a failed or pending webhook delivery again, immediately.
+      description: 'Send a pending, retrying or failed webhook delivery again, immediately.
 
 
-        Resets the attempt counter on the same delivery and dispatches it without
+        Includes a delivery created by `test_webhook_endpoint`. Resets the
 
-        waiting for the retry schedule. Failed deliveries are already retried
+        attempt counter on the same delivery and dispatches it now: a `retrying`
 
-        automatically with backoff, so this is for after those are exhausted — or
+        delivery is sent at once instead of waiting for its next scheduled
 
-        to send a delivery created by `test_webhook_endpoint`.
+        attempt, and if this attempt fails the retry schedule starts again from
+
+        the beginning.
 
 
-        Refused with 409 in any other status. To re-send an email, use
+        Refused with 409 when the delivery is already `delivered`, when its
 
-        `retry_delivery`.'
+        endpoint is disabled (`is_active` false; enable it first), or while
+
+        another attempt at the same delivery is in progress. To re-send an
+
+        email, use `retry_delivery`.'
       operationId: retry_webhook_delivery
       security:
       - HTTPBearer: []
