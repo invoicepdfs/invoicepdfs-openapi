@@ -3085,7 +3085,11 @@ paths:
       description: 'Remove a custom template.
 
 
-        `409` if a document or a recurring schedule still names it.'
+        `409` while a document already issued prints with it, so that document keeps
+
+        its look. Drafts that use it change to the default template, and so does
+
+        whatever a recurring schedule or batch that names it creates next.'
       operationId: delete_template
       security:
       - HTTPBearer: []
@@ -3223,13 +3227,15 @@ paths:
       tags:
       - templates
       summary: Get Template Preview
-      description: 'See a built-in template: a picture of a sample invoice printed
-        in it.
+      description: 'See a template, built-in or your own: a picture of a sample invoice
+        printed in it.
 
 
-        The picture is already made, so this is free: it uses no render. To see the
+        This is free: it uses no render. Look at a template of your own after
 
-        design with your own data, use `preview_template`, which does.'
+        creating or changing it, to check the result. To see a design with your own
+
+        data, use `preview_template`, which does use a render.'
       operationId: get_template_preview
       security:
       - HTTPBearer: []
@@ -3244,7 +3250,8 @@ paths:
           the `id` of a custom template you created.'
       responses:
         '200':
-          description: The picture. `Content-Location` is a public link to it.
+          description: The picture. For a built-in template, `Content-Location` is
+            a public link to it.
           content:
             image/webp:
               schema:
@@ -9078,6 +9085,17 @@ components:
             is given inline.
           examples:
           - brnd_01ABC
+        template_id:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: Template Id
+          description: 'The design the document prints with: a built-in template or
+            the `id` of a custom one. `tpl_graphite` by default, and in place of one
+            that does not exist.'
+          examples:
+          - tpl_orbit
       type: object
       required:
       - issue_date
@@ -9527,6 +9545,18 @@ components:
           - type: string
           - type: 'null'
           title: Reason
+        template_id:
+          type: string
+          title: Template Id
+          description: The design it prints with.
+        template_version:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Template Version
+          description: The version of a custom template it was issued with. Changing
+            the template later does not change this document. Null on a draft and
+            for a built-in template.
         data:
           additionalProperties: true
           type: object
@@ -9554,6 +9584,7 @@ components:
       - currency
       - business_profile_id
       - customer_id
+      - template_id
       - data
       - totals
       - created_at
@@ -9869,6 +9900,15 @@ components:
           - type: 'null'
           description: Logo, colours, font and header or footer text for this document.
             Overrides a saved branding profile.
+        template_id:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: Template Id
+          description: 'The design the document prints with: a built-in template or
+            the `id` of a custom one. `tpl_graphite` by default, and in place of one
+            that does not exist.'
       type: object
       title: DocumentPatchRequest
     DocumentPaymentInput:
@@ -9904,12 +9944,15 @@ components:
     DocumentRenderOptions:
       properties:
         template_id:
-          type: string
+          anyOf:
+          - type: string
+          - type: 'null'
           title: Template Id
-          description: 'Which design to print with: a built-in template such as `tpl_graphite`
-            or `tpl_orbit`, or the `id` of a custom template. One that does not exist
-            prints with `tpl_graphite`, and `template_id` in the answer says so.'
-          default: tpl_graphite
+          description: 'Print this one PDF in another design than the document''s
+            own `template_id`: a built-in template such as `tpl_orbit`, or the `id`
+            of a custom one. Leave it out to print the document as it is saved. One
+            that does not exist prints with `tpl_graphite`, and `template_id` in the
+            answer says so.'
         template_version:
           anyOf:
           - type: integer
@@ -10586,6 +10629,17 @@ components:
           anyOf:
           - $ref: '#/components/schemas/InvoiceBrandingInput'
           - type: 'null'
+        template_id:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: Template Id
+          description: 'The design to print with: a built-in template or the `id`
+            of a custom one. `tpl_graphite` by default, and in place of one that does
+            not exist.'
+          examples:
+          - tpl_orbit
       type: object
       required:
       - invoice_number
