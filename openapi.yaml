@@ -6386,6 +6386,7 @@ components:
           default: default
           examples:
           - production
+      additionalProperties: false
       type: object
       title: ApiKeyCreateRequest
     ApiKeyCreateResponse:
@@ -6476,6 +6477,7 @@ components:
           title: Name
           description: The key's new label, up to 128 characters. The key itself is
             unchanged and keeps working.
+      additionalProperties: false
       type: object
       required:
       - name
@@ -6662,6 +6664,7 @@ components:
           type: string
           title: Email
           description: Email address of the account
+      additionalProperties: false
       type: object
       required:
       - email
@@ -6724,6 +6727,7 @@ components:
           title: Email
           description: 'Refused: the email is the sign-in address. A request that
             includes it fails with 422 and changes nothing.'
+      additionalProperties: false
       type: object
       title: AuthMePatchRequest
     AuthMeResponse:
@@ -6767,6 +6771,7 @@ components:
           type: string
           title: Refresh Token
           description: Firebase refresh token
+      additionalProperties: false
       type: object
       required:
       - refresh_token
@@ -6792,6 +6797,7 @@ components:
           title: Name
           description: Ignored. A new account is named from the verified Firebase
             identity.
+      additionalProperties: false
       type: object
       required:
       - id_token
@@ -6815,6 +6821,7 @@ components:
           minLength: 6
           title: New Password
           description: New password
+      additionalProperties: false
       type: object
       required:
       - oob_code
@@ -6826,6 +6833,7 @@ components:
           type: string
           title: Id Token
           description: Firebase ID token from client-side auth
+      additionalProperties: false
       type: object
       required:
       - id_token
@@ -7103,6 +7111,7 @@ components:
           type: string
           title: Price Id
           description: Stripe price ID for the plan
+      additionalProperties: false
       type: object
       required:
       - price_id
@@ -7139,6 +7148,7 @@ components:
           type: boolean
           title: Enabled
           description: Whether renders past the monthly quota should be billed
+      additionalProperties: false
       type: object
       required:
       - enabled
@@ -7374,6 +7384,7 @@ components:
             replacing the current default. An account's first profile becomes the
             default either way.
           default: false
+      additionalProperties: false
       type: object
       required:
       - name
@@ -7496,6 +7507,7 @@ components:
           description: 'true makes this the profile documents use when they name none,
             clearing the previous default. false is refused with 409: make another
             profile the default instead.'
+      additionalProperties: false
       type: object
       title: BrandingProfilePatchRequest
     BrandingProfileResponse:
@@ -7633,6 +7645,7 @@ components:
             print it. A logo prints from the branding of the document or its template.
           examples:
           - file_01ABC
+      additionalProperties: false
       type: object
       required:
       - legal_name
@@ -7863,6 +7876,7 @@ components:
           title: Logo File Id
           description: Stored with the profile for your reference; documents do not
             print it. A logo prints from the branding of the document or its template.
+      additionalProperties: false
       type: object
       title: BusinessProfilePatch
     BusinessProfileResponse:
@@ -8362,6 +8376,7 @@ components:
           title: Metadata
           description: Your own key-value data, stored and returned as given and never
             printed. Use it to keep your system's id for this record.
+      additionalProperties: false
       type: object
       required:
       - name
@@ -8514,6 +8529,7 @@ components:
           title: Metadata
           description: Your own key-value data, stored and returned as given and never
             printed. Use it to keep your system's id for this record.
+      additionalProperties: false
       type: object
       title: CustomerPatch
     CustomerResponse:
@@ -8598,6 +8614,7 @@ components:
           description: Your own text for the body of the email.
           examples:
           - Please find your invoice attached.
+      additionalProperties: false
       type: object
       required:
       - to
@@ -8732,6 +8749,7 @@ components:
             it was finalized, or one made now. false sends the email without it. Files
             attached to the document go with the email either way.'
           default: true
+      additionalProperties: false
       type: object
       required:
       - to
@@ -8767,6 +8785,14 @@ components:
           - type: string
           - type: 'null'
           title: Font Family
+        header_text:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Header Text
+          description: Printed at the top of the page.
+          examples:
+          - Acme Ltd
         footer_text:
           type: string
           title: Footer Text
@@ -9272,6 +9298,18 @@ components:
             $ref: '#/components/schemas/DocumentCustomFieldInput'
           type: array
           title: Custom Fields
+        notes:
+          items:
+            $ref: '#/components/schemas/InvoiceNoteInput'
+          type: array
+          title: Notes
+          description: Printed under Notes.
+        terms:
+          items:
+            $ref: '#/components/schemas/InvoiceTermInput'
+          type: array
+          title: Terms
+          description: Printed under Terms.
         payment:
           anyOf:
           - $ref: '#/components/schemas/DocumentPaymentInput'
@@ -9379,6 +9417,7 @@ components:
         render:
           $ref: '#/components/schemas/DocumentRenderOptions'
           description: 'How to print it: the same options as rendering a stored document.'
+      additionalProperties: false
       type: object
       required:
       - email
@@ -9586,6 +9625,10 @@ components:
           additionalProperties: true
           type: object
           title: Data
+          description: 'The document''s content, in the shape `data` takes on the
+            stateless endpoints such as `POST /documents/calculate` and `POST /documents/validate-compliance`,
+            so it can be sent to them as is. Its state is on the document itself:
+            `status`, `locale`, `source_document_id`.'
         totals:
           $ref: '#/components/schemas/InvoiceTotalsOut'
         created_at:
@@ -10019,6 +10062,7 @@ components:
           default: pdf
           examples:
           - pdf
+      additionalProperties: false
       type: object
       title: DocumentRenderOptions
       description: 'Render options for a document that is already stored.
@@ -10353,6 +10397,7 @@ components:
             attachments are listed.
           examples:
           - Purchase Order
+      additionalProperties: false
       type: object
       required:
       - file_id
@@ -11282,6 +11327,7 @@ components:
             was issued in an earlier one; it never overrides the `next_number` a sequence
             starts from.'
           default: yearly
+      additionalProperties: false
       type: object
       required:
       - name
@@ -11375,6 +11421,7 @@ components:
             A reset happens on the first number of a new year or month after a number
             was issued in an earlier one; it never overrides the `next_number` a sequence
             starts from.'
+      additionalProperties: false
       type: object
       title: NumberingSequencePatchRequest
     NumberingSequencePreviewResponse:
@@ -11486,6 +11533,7 @@ components:
           - type: 'null'
           title: Notes
           description: Free-text notes kept with the payment.
+      additionalProperties: false
       type: object
       required:
       - amount
@@ -11572,6 +11620,7 @@ components:
           - type: 'null'
           title: Notes
           description: Free-text notes kept with the payment. null clears it.
+      additionalProperties: false
       type: object
       title: PaymentPatchRequest
     PaymentResponse:
@@ -12376,6 +12425,7 @@ components:
           - $ref: '#/components/schemas/TaxCategory'
           - type: 'null'
           description: Default treatment for this rate. A line item may override it.
+      additionalProperties: false
       type: object
       required:
       - name
@@ -12462,6 +12512,7 @@ components:
           - type: 'null'
           description: Default treatment for this rate. A line item may override it.
             null clears it.
+      additionalProperties: false
       type: object
       title: TaxRatePatchRequest
     TaxRateResponse:
@@ -12587,6 +12638,7 @@ components:
           description: Brand values the template applies wherever a document leaves
             its own branding at the default; a document that states a value keeps
             it, and a value left unset here keeps the design's own.
+      additionalProperties: false
       type: object
       required:
       - name
@@ -12700,6 +12752,7 @@ components:
           $ref: '#/components/schemas/TemplateConfig'
           description: Replaces the stored brand values whole, so a value left out
             of it becomes unset. Documents that state their own branding keep it.
+      additionalProperties: false
       type: object
       title: TemplatePatchRequest
     TemplateStyle:
@@ -13004,6 +13057,7 @@ components:
             with it.
           examples:
           - Added header logo support
+      additionalProperties: false
       type: object
       title: TemplateVersionCreateRequest
     TemplateVersionOut:
@@ -13370,6 +13424,7 @@ components:
           examples:
           - - document.created
             - document.paid
+      additionalProperties: false
       type: object
       required:
       - url
@@ -13528,6 +13583,7 @@ components:
           title: Is Active
           description: false stops new events being delivered here while keeping the
             endpoint and its history; true resumes.
+      additionalProperties: false
       type: object
       title: WebhookEndpointPatchRequest
     WebhookEndpointResponse:
